@@ -1,0 +1,5 @@
+ReplicatedFirst.runtime:27: attempt to call a nil value
+Stack Begin
+Script 'ReplicatedFirst.runtime', Line 27
+Stack End
+ServerScriptService.Mining:9: missing ore

@@ -1,0 +1,1 @@
+{"name":"Demo","className":"DataModel","children":[{"name":"ReplicatedFirst","className":"ReplicatedFirst","children":[{"name":"runtime","className":"LocalScript","filePaths":["src/runtime/init.client.luau"]}]},{"name":"ServerScriptService","className":"ServerScriptService","children":[{"name":"Mining","filePaths":["src/mining.server.luau"]}]}]}
