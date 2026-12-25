@@ -29,3 +29,22 @@ In a temporary Rojo project, add a script that deliberately errors. Generate its
 
 ## Verification and contribution
 The offline and HTTP-receiver tests deliberately exercise unmapped/ambiguous names, incorrect tokens, suspicious Host and Origin headers, malformed batches, unsafe paths and terminal control characters. GitHub Actions configuration is included but no hosted CI success is claimed. The plugin has not yet been executed in Roblox Studio. The prototype is MIT-licensed and independent; before proposing an upstream PR, discuss scope and integrate with Rojo's actual CLI/plugin architecture, and verify in a disposable Studio project. Existing VS Code log-sync plugins are alternatives rather than dependencies.
+
+## Downloadable alpha test kit
+
+The `dist/` folder contains a local plugin model (`RojoDebugBridge.rbxm`), a disposable test place (`BridgeDemo.rbxlx`) and its real Rojo-generated sourcemap. Built with Rojo 7.8.1. These are **alpha test artifacts**, not a claim that Studio live streaming works. No published experience is needed.
+
+1. Start `python3 live.py --sourcemap dist/demo-sourcemap.json --json` in a terminal.
+2. Open `dist/BridgeDemo.rbxlx` in Roblox Studio as a separate local place. Use Studio's Plugins folder control to find its local plugin folder. There, copy `dist/RojoDebugBridge.rbxm` (never overwrite an existing plugin). Studio may require a normal plugin reload or restart; save your work first.
+3. Open the Debug Bridge toolbar widget; paste the receiver's temporary token and click Start streaming. If a local HTTP permission prompt appears, review the destination and allow only if you intend to send test output to localhost.
+4. Run the disposable place and check the receiver for `ROJO_DEBUG_BRIDGE_FIXTURE_ERROR` and `src/BridgeFixture.server.luau:2`. Check the terminal's result rather than assuming success from the widget. Stop the plugin and receiver, then remove only the temporary plugin if desired.
+
+To rebuild the model and fixture (requires installed Rojo):
+```sh
+python3 tools/build_plugin.py
+rojo build demo/default.project.json -o dist/BridgeDemo.rbxlx
+rojo sourcemap demo/default.project.json -o dist/demo-sourcemap.json
+```
+
+### Current verification
+17 Python tests passed on the cloud and macOS. Rojo successfully built the plugin model and demo place and generated a sourcemap on macOS. An attempt to automate Studio's separate-place CLI launch exited before executing the fixture, so the real plugin/playtest path is explicitly **not verified**. No production project was changed. Please report compatibility results from a disposable place.

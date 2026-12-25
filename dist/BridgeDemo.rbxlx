@@ -1,0 +1,16 @@
+<roblox version="4">
+  <Item class="ServerScriptService" referent="0">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Script" referent="1">
+      <Properties>
+        <string name="Name">BridgeFixture</string>
+        <token name="RunContext">0</token>
+        <string name="Source"><![CDATA[task.wait(2)
+error("ROJO_DEBUG_BRIDGE_FIXTURE_ERROR: deliberate demo error")
+]]></string>
+      </Properties>
+    </Item>
+  </Item>
+</roblox>
