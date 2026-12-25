@@ -26,3 +26,6 @@ The token is generated at each launch, printed to stderr, and is not persistent.
 
 ### Test scenario
 In a temporary Rojo project, add a script that deliberately errors. Generate its sourcemap, connect the receiver, and verify the exact filename/line in the terminal. Then test an ordinary message, an ambiguous path, receiver shutdown, and restarting the plugin. Remove the deliberate error after the test. No publishing or live game required.
+
+## Verification and contribution
+The offline and HTTP-receiver tests deliberately exercise unmapped/ambiguous names, incorrect tokens, suspicious Host and Origin headers, malformed batches, unsafe paths and terminal control characters. GitHub Actions configuration is included but no hosted CI success is claimed. The plugin has not yet been executed in Roblox Studio. The prototype is MIT-licensed and independent; before proposing an upstream PR, discuss scope and integrate with Rojo's actual CLI/plugin architecture, and verify in a disposable Studio project. Existing VS Code log-sync plugins are alternatives rather than dependencies.

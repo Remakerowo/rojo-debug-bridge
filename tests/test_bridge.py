@@ -3,7 +3,7 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
-from bridge import Sourcemap, resolve_message
+from bridge import Sourcemap, resolve_message, format_record
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -28,6 +28,21 @@ class ResolverTests(unittest.TestCase):
     def test_multiple_files_ambiguous(self):
         m = Sourcemap({"name":"Demo","children":[{"name":"X","filePaths":["x.lua","y.lua"]}]})
         self.assertEqual(m.resolve("X")["status"], "ambiguous")
+
+    def test_paths_cannot_escape_project(self):
+        m = Sourcemap({"name":"Demo","children":[{"name":"A","filePaths":["../private.lua","/tmp/private.lua","C:/private.lua"]}]})
+        self.assertEqual(m.resolve("A")["status"], "unmapped")
+
+    def test_terminal_escape_neutralized(self):
+        r = resolve_message("bad\x1b[31m\nnext", self.mapping)
+        display = format_record(r)
+        self.assertNotIn("\x1b", display)
+        self.assertNotIn("\n", display)
+        self.assertIn(r"\u001b", display)
+
+    def test_duplicate_instance_paths_are_ambiguous(self):
+        m = Sourcemap({"name":"Demo","children":[{"name":"A","filePaths":["one.lua"]},{"name":"A","filePaths":["two.lua"]}]})
+        self.assertEqual(m.resolve("A")["status"], "ambiguous")
 
     def test_cli(self):
         output = subprocess.check_output([sys.executable,str(ROOT/"bridge.py"),"--sourcemap",str(ROOT/"examples/sourcemap.json"),"--json"],input=b"ReplicatedFirst.runtime:27: broken\n")

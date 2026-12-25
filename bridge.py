@@ -26,11 +26,17 @@ class Sourcemap:
         for path in candidates:
             if isinstance(path, str) and path.lower().endswith((".lua", ".luau")):
                 # Never resolve by basename: two instances can share a name.
+                # Reject absolute/traversing paths in reports. A sourcemap is input, not authority.
+                portable = path.replace("\\", "/")
+                if PurePosixPath(portable).is_absolute() or ".." in PurePosixPath(portable).parts or re.match(r"^[A-Za-z]:", portable):
+                    continue
+                if any(ord(ch) < 32 or ord(ch) == 127 for ch in portable):
+                    continue
                 keys = [".".join(parts)]
                 if len(parts) > 1:
                     keys += [".".join(parts[1:])]
                 for key in keys:
-                    self.paths[key].add(path)
+                    self.paths[key].add(portable)
         children = node.get("children", [])
         if not isinstance(children, list):
             raise ValueError("children must be an array")
@@ -64,8 +70,14 @@ def resolve_message(message, sourcemap, level="unknown"):
 
 def format_record(record):
     if record["status"] == "mapped":
-        return f"{record['file']}:{record['line']}: {record['message']}"
-    return f"[{record['status']}] {record['message']}"
+        return f"{terminal_safe(record['file'])}:{record['line']}: {terminal_safe(record['message'])}"
+    return f"[{record['status']}] {terminal_safe(record['message'])}"
+
+
+def terminal_safe(value):
+    # No control sequences, bidi formatting or spoofed extra terminal lines.
+    import unicodedata
+    return "".join(ch if unicodedata.category(ch) not in {"Cc", "Cf", "Cs"} else f"\\u{ord(ch):04x}" for ch in value)
 
 
 def main(argv=None):
@@ -79,7 +91,7 @@ def main(argv=None):
         parser.error(f"sourcemap: {exc}")
     for line in sys.stdin:
         record = resolve_message(line.rstrip("\r\n"), mapping)
-        print(json.dumps(record, ensure_ascii=False) if args.json else format_record(record))
+        print(json.dumps(record, ensure_ascii=True) if args.json else format_record(record))
     return 0
 
 if __name__ == "__main__":
